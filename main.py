@@ -47,9 +47,11 @@ def _is_prime(n):
 
 
 def _rho(n):
-    """Pollard's rho with Brent's cycle search and batched gcd."""
+    """Pollard's rho with Brent's cycle search and a gcd batched every
+    256 steps (tuned locally: 256 beat 64 and 128 on 31-bit semiprimes)."""
     if n % 2 == 0:
         return 2
+    _gcd = gcd
     c = 1
     while True:
         y = 2
@@ -64,11 +66,11 @@ def _rho(n):
             k = 0
             while k < r and g == 1:
                 ys = y
-                for _ in range(128 if r - k > 128 else r - k):
+                for _ in range(256 if r - k > 256 else r - k):
                     y = (y * y + c) % n
                     q = q * (x - y) % n
-                g = gcd(q, n)
-                k += 128
+                g = _gcd(q, n)
+                k += 256
             r <<= 1
         if g == n:
             # Batch overshot: replay the last block one step at a time.
